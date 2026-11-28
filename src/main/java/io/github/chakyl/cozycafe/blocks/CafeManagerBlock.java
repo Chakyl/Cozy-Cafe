@@ -73,12 +73,7 @@ public class CafeManagerBlock extends Block implements EntityBlock {
             for (ItemStack stack : drops) {
                 if (stack.getItem() == this.asItem()) {
                     CompoundTag customTag = new CompoundTag();
-                    if (cafeManager.getMenu() != null) {
-                        customTag.put("menu", cafeManager.serializeMenuNBT());
-                    }
-                    customTag.putInt("reputation", cafeManager.getReputation());
-                    customTag.putString("cafeName", cafeManager.getCafeName());
-                    customTag.putInt("dayLastOpened", cafeManager.getDayLastOpened());
+                    cafeManager.saveCafeItemData(customTag);
                     stack.addTagElement("cafeData", customTag);
                 }
             }
@@ -96,6 +91,7 @@ public class CafeManagerBlock extends Block implements EntityBlock {
                 CompoundTag blockEntityNbt = pStack.getTag().getCompound("cafeData");
                 cafeEntity.load(blockEntityNbt);
                 cafeEntity.setChanged();
+                pLevel.sendBlockUpdated(pPos, pState, pState, 3);
             }
         }
     }

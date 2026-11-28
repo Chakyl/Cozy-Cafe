@@ -8,6 +8,7 @@ import java.util.List;
 public class CozyConfig {
 
     public final ForgeConfigSpec.IntValue menuSizePerStar;
+    public final ForgeConfigSpec.IntValue maxHistorySessions;
     public final ForgeConfigSpec.IntValue customerSpawnInterval;
     public final ForgeConfigSpec.DoubleValue groupCustomerChance;
     public final ForgeConfigSpec.DoubleValue dessertChance;
@@ -33,6 +34,10 @@ public class CozyConfig {
         menuSizePerStar = builder
                 .comment("How many menu items are required to open your cafe, per star + 1. Has a very large impact on difficulty!")
                 .defineInRange("menu_size_per_star", 3, 0, 5);
+
+        maxHistorySessions = builder
+                .comment("Maximum number of recent cafe sessions kept in the Cafe Manager sales history. The all-time best day and lifetime totals are always kept.")
+                .defineInRange("max_history_sessions", 28, 1, 200);
 
         // Customers and wait times
 

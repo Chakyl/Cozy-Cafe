@@ -188,10 +188,10 @@ public class CafeMenuBlockEntity extends BlockEntity {
                     1.0
             );
             pPlayer.level().playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(), SoundEvents.NOTE_BLOCK_CHIME.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-            this.handlePayment(pPos, pPlayer, menuItem, resolvedStack);
+            int finalPrice = this.handlePayment(pPos, pPlayer, menuItem, resolvedStack);
             CafeManagerBlockEntity cafeManagerBlockEntity = this.getCafeManager(this.level);
             if (cafeManagerBlockEntity != null) {
-                cafeManagerBlockEntity.handleSuccessfulServe(menuItem, resolvedStack, (double) MAX_WAIT_TIME / this.waitTime);
+                cafeManagerBlockEntity.handleSuccessfulServe(menuItem, resolvedStack, (double) MAX_WAIT_TIME / this.waitTime, finalPrice);
             }
             this.waitTime = -1;
             this.setChanged();
@@ -200,7 +200,7 @@ public class CafeMenuBlockEntity extends BlockEntity {
         }
     }
 
-    public void handlePayment(BlockPos pPos, Player pPlayer, CafeMenuItem cafeMenuItem, ItemStack handStack) {
+    public int handlePayment(BlockPos pPos, Player pPlayer, CafeMenuItem cafeMenuItem, ItemStack handStack) {
         double resolvedPrice = cafeMenuItem.price();
         if (this.waitTime < MAX_WAIT_TIME) {
             // In theory this would make your mult start at 2x and then slowly reduce to 1 for service speed
@@ -226,6 +226,7 @@ public class CafeMenuBlockEntity extends BlockEntity {
                 }
             }
         }
+        return finalPrice;
     }
 
 

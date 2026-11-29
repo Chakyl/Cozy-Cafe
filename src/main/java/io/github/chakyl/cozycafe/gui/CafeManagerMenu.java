@@ -1,6 +1,7 @@
 package io.github.chakyl.cozycafe.gui;
 
 import io.github.chakyl.cozycafe.blockentities.CafeManagerBlockEntity;
+import io.github.chakyl.cozycafe.data.CafeSessionStats;
 import io.github.chakyl.cozycafe.registry.CozyRegistry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -40,20 +41,48 @@ public class CafeManagerMenu extends AbstractContainerMenu {
     }
 
     public boolean getIsCafeOpen() {
-        if (this.blockEntity.getLevel() != null && this.blockEntity.getLevel().isClientSide()) {
-            if (this.blockEntity.getLevel().getBlockEntity(this.blockEntity.getBlockPos()) instanceof CafeManagerBlockEntity cafeManagerBlockEntity) {
-                return cafeManagerBlockEntity.isOpen();
-            }
-        }
-        return this.blockEntity.isOpen();
+        return this.getLiveBlockEntity().isOpen();
     }
 
     public int getStars() {
-        return this.blockEntity.getStarsFromReputation();
+        return this.getLiveBlockEntity().getStarsFromReputation();
     }
 
     public String getCafeName() {
-        return this.blockEntity.getCafeName();
+        return this.getLiveBlockEntity().getCafeName();
+    }
+
+    private CafeManagerBlockEntity getLiveBlockEntity() {
+        if (this.blockEntity.getLevel() != null && this.blockEntity.getLevel().isClientSide()) {
+            if (this.blockEntity.getLevel().getBlockEntity(this.blockEntity.getBlockPos()) instanceof CafeManagerBlockEntity live) {
+                return live;
+            }
+        }
+        return this.blockEntity;
+    }
+
+    public CafeSessionStats getCurrentSessionStats() {
+        return this.getLiveBlockEntity().getCurrentSessionStats();
+    }
+
+    public CafeSessionStats getLastSessionStats() {
+        return this.getLiveBlockEntity().getLastSessionStats();
+    }
+
+    public CafeSessionStats getBestSessionStats() {
+        return this.getLiveBlockEntity().getBestSessionStats();
+    }
+
+    public List<CafeSessionStats> getSessionHistory() {
+        return this.getLiveBlockEntity().getSessionHistory();
+    }
+
+    public long getAllTimeRevenue() {
+        return this.getLiveBlockEntity().getAllTimeRevenue();
+    }
+
+    public int getAllTimeDishesSold() {
+        return this.getLiveBlockEntity().getAllTimeDishesSold();
     }
 
     @Override

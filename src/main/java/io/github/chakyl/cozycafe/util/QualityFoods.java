@@ -1,5 +1,6 @@
 package io.github.chakyl.cozycafe.util;
 
+import de.cadentem.quality_food.core.Quality;
 import de.cadentem.quality_food.util.QualityUtils;
 import dev.latvian.mods.kubejs.stages.Stages;
 import io.github.chakyl.cozycafe.CozyCafe;
@@ -37,5 +38,32 @@ public class QualityFoods {
             };
         }
         return increase;
+    }
+
+    public static String getQualityKey(ItemStack stack) {
+        if (stack != null && !stack.isEmpty() && QualityUtils.hasQuality(stack)) {
+            return switch (QualityUtils.getQuality(stack)) {
+                case IRON -> "iron";
+                case GOLD -> "gold";
+                case DIAMOND -> "diamond";
+                default -> "";
+            };
+        }
+        return "";
+    }
+
+    public static void applyQualityToStack(ItemStack stack, String qualityKey) {
+        if (stack == null || stack.isEmpty() || qualityKey == null || qualityKey.isEmpty()) {
+            return;
+        }
+        Quality quality = switch (qualityKey) {
+            case "iron" -> Quality.IRON;
+            case "gold" -> Quality.GOLD;
+            case "diamond" -> Quality.DIAMOND;
+            default -> Quality.NONE;
+        };
+        if (quality != Quality.NONE) {
+            QualityUtils.applyQuality(stack, quality);
+        }
     }
 }

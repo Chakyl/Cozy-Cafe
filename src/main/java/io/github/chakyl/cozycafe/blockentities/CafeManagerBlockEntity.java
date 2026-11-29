@@ -4,6 +4,7 @@ import io.github.chakyl.cozycafe.CozyCafe;
 import io.github.chakyl.cozycafe.blocks.CafeManagerBlock;
 import io.github.chakyl.cozycafe.data.CafeMenuItem;
 import io.github.chakyl.cozycafe.data.CafeMenuItemRegistry;
+import io.github.chakyl.cozycafe.data.CafeSessionStats;
 import io.github.chakyl.cozycafe.entities.CustomerEntity;
 import io.github.chakyl.cozycafe.gui.CafeManagerMenu;
 import io.github.chakyl.cozycafe.network.ClientBoundCafeCannotOpenPacket;
@@ -12,6 +13,8 @@ import io.github.chakyl.cozycafe.registry.CozyRegistry;
 import io.github.chakyl.cozycafe.util.CustomerEntityUtils;
 import io.github.chakyl.cozycafe.util.CustomerTarget;
 import io.github.chakyl.cozycafe.util.GeneralUtils;
+import io.github.chakyl.cozycafe.util.QualityFoods;
+import io.github.chakyl.cozycafe.util.SeasonDateUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,6 +58,13 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
     private BlockPos linkedSign;
     private String cafeName = "Cozy Cafe";
     private List<ItemStack> menu;
+    private CafeSessionStats currentSession = new CafeSessionStats();
+    private CafeSessionStats lastSession = new CafeSessionStats();
+    private CafeSessionStats bestSession = new CafeSessionStats();
+    private final List<CafeSessionStats> sessionHistory = new ArrayList<>();
+    private long archivedRevenue = 0L;
+    private int archivedDishesSold = 0;
+    private boolean currentSessionArchived = false;
 
     public CafeManagerBlockEntity(BlockPos pos, BlockState state) {
         super(CozyRegistry.BlockEntityRegistry.CAFE_MANAGER.get(), pos, state);
@@ -204,6 +214,13 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
             this.linkedSign = null;
             this.cafeName = "Cozy Cafe";
             this.menu = null;
+            this.currentSession.clear();
+            this.lastSession.clear();
+            this.bestSession.clear();
+            this.sessionHistory.clear();
+            this.archivedRevenue = 0L;
+            this.archivedDishesSold = 0;
+            this.currentSessionArchived = false;
             this.setChanged();
             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
         }
@@ -246,10 +263,6 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
 
     public boolean isOpen() {
         return this.open;
-    }
-
-    public int getDayLastOpened() {
-        return this.dayLastOpened;
     }
 
     public void toggleOpenFromMenu(ServerPlayer player) {
@@ -301,25 +314,59 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
         this.setOpen(!this.open, true);
     }
 
+    private void ensureCurrentSessionDated() {
+        if (this.currentSession.getMinecraftDay() <= 0) {
+            String season = this.currentSession.getSeasonKey();
+            if ((season == null || season.isEmpty()) && this.level != null) {
+                season = SeasonDateUtils.getCurrentSeasonKey(this.level);
+            }
+            int openDay = this.dayLastOpened > 0 ? this.dayLastOpened : (this.level != null ? GeneralUtils.getDay(this.level) : 1);
+            this.currentSession.setDateInfo(openDay, season);
+        }
+    }
+
     public void setOpen(boolean open, boolean forceClose) {
+        boolean wasOpen = this.open;
+        if (wasOpen == open) {
+            return;
+        }
         this.open = open;
+        if (!wasOpen && open) {
+            this.currentSession.clear();
+            this.currentSessionArchived = false;
+            if (this.level != null) {
+                int openDay = GeneralUtils.getDay(this.level);
+                this.dayLastOpened = openDay;
+                this.currentSession.setDateInfo(openDay, SeasonDateUtils.getCurrentSeasonKey(this.level));
+            }
+        } else if (wasOpen && !open) {
+            this.ensureCurrentSessionDated();
+            this.lastSession = this.currentSession.copy();
+            if (!this.currentSession.isEmpty()) {
+                this.archivedRevenue += this.currentSession.getTotalRevenue();
+                this.archivedDishesSold += this.currentSession.getTotalDishesSold();
+                this.sessionHistory.add(0, this.currentSession.copy());
+                this.currentSessionArchived = true;
+                this.updateBestAndTrimHistory();
+            } else {
+                this.currentSessionArchived = false;
+            }
+        }
         this.setChanged();
         if (this.level != null && !this.level.isClientSide()) {
             this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         }
         CafeSignBlockEntity cafeSignBlockEntity = null;
-        if (this.level.isLoaded(this.linkedSign) && this.level.getBlockEntity(this.linkedSign) instanceof CafeSignBlockEntity sign) {
+        if (this.level != null && this.linkedSign != null && this.level.isLoaded(this.linkedSign) && this.level.getBlockEntity(this.linkedSign) instanceof CafeSignBlockEntity sign) {
             cafeSignBlockEntity = sign;
         }
-        if (cafeSignBlockEntity == null) return;
         if (!open) {
-            if (forceClose) sendCloseCommandToMenus(this.level, this.worldPosition, this.getBlockState());
+            if (forceClose && this.level != null) sendCloseCommandToMenus(this.level, this.worldPosition, this.getBlockState());
             this.attemptedCustomers = 0;
-        } else {
-            this.dayLastOpened = GeneralUtils.getDay(this.level);
         }
-        cafeSignBlockEntity.setOpen(open);
-
+        if (cafeSignBlockEntity != null) {
+            cafeSignBlockEntity.setOpen(open);
+        }
     }
 
     public int getStarsFromReputation() {
@@ -455,6 +502,67 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
         this.handleReputation(menuItem, handStack, waitTimeDiff);
     }
 
+    public void handleSuccessfulServe(CafeMenuItem menuItem, ItemStack handStack, double waitTimeDiff, int finalPrice) {
+        this.handleReputation(menuItem, handStack, waitTimeDiff);
+        String qualityKey = CozyCafe.QUALITY_FOOD_INSTALLED ? QualityFoods.getQualityKey(handStack) : "";
+        this.recordSale(menuItem, finalPrice, qualityKey);
+    }
+
+    public void recordSale(CafeMenuItem menuItem, int finalPrice, String qualityKey) {
+        if (this.level == null || this.level.isClientSide() || menuItem == null) return;
+        this.ensureCurrentSessionDated();
+        int safePrice = Math.max(0, finalPrice);
+        this.currentSession.recordSale(menuItem.item(), safePrice, qualityKey);
+        if (!this.open) {
+            this.lastSession = this.currentSession.copy();
+            this.archivedRevenue += safePrice;
+            this.archivedDishesSold += 1;
+            if (this.currentSessionArchived && !this.sessionHistory.isEmpty()) {
+                this.sessionHistory.set(0, this.currentSession.copy());
+            } else {
+                this.sessionHistory.add(0, this.currentSession.copy());
+                this.currentSessionArchived = true;
+            }
+            this.updateBestAndTrimHistory();
+        }
+        this.setChanged();
+        this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+    }
+
+    private void updateBestAndTrimHistory() {
+        if (!this.currentSession.isEmpty() && this.currentSession.getTotalRevenue() >= this.bestSession.getTotalRevenue()) {
+            this.bestSession = this.currentSession.copy();
+        }
+        int maxHistory = CozyCafe.CONFIG.maxHistorySessions.get();
+        while (this.sessionHistory.size() > maxHistory) {
+            this.sessionHistory.remove(this.sessionHistory.size() - 1);
+        }
+    }
+
+    public CafeSessionStats getCurrentSessionStats() {
+        return this.currentSession;
+    }
+
+    public CafeSessionStats getLastSessionStats() {
+        return this.lastSession;
+    }
+
+    public CafeSessionStats getBestSessionStats() {
+        return this.bestSession;
+    }
+
+    public List<CafeSessionStats> getSessionHistory() {
+        return Collections.unmodifiableList(this.sessionHistory);
+    }
+
+    public long getAllTimeRevenue() {
+        return this.archivedRevenue + (this.open ? this.currentSession.getTotalRevenue() : 0L);
+    }
+
+    public int getAllTimeDishesSold() {
+        return this.archivedDishesSold + (this.open ? this.currentSession.getTotalDishesSold() : 0);
+    }
+
     @Override
     protected void saveAdditional(CompoundTag nbt) {
         super.saveAdditional(nbt);
@@ -476,6 +584,32 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
         if (this.linkedSign != null) {
             nbt.put("LinkedSign", NbtUtils.writeBlockPos(this.linkedSign));
         }
+        this.saveFinanceData(nbt);
+    }
+
+    public void saveCafeItemData(CompoundTag customTag) {
+        if (this.menu != null) {
+            customTag.put("menu", this.serializeMenuNBT());
+        }
+        customTag.putInt("reputation", this.reputation);
+        customTag.putString("cafeName", this.cafeName);
+        customTag.putInt("dayLastOpened", this.dayLastOpened);
+        this.saveFinanceData(customTag);
+    }
+
+    private void saveFinanceData(CompoundTag tag) {
+        tag.put("currentSession", this.currentSession.toNbt());
+        tag.put("lastSession", this.lastSession.toNbt());
+        if (!this.bestSession.isEmpty()) {
+            tag.put("bestSession", this.bestSession.toNbt());
+        }
+        tag.putLong("archivedRevenue", this.archivedRevenue);
+        tag.putInt("archivedDishesSold", this.archivedDishesSold);
+        ListTag historyList = new ListTag();
+        for (CafeSessionStats session : this.sessionHistory) {
+            historyList.add(session.toNbt());
+        }
+        tag.put("sessionHistory", historyList);
     }
 
     @Override
@@ -501,6 +635,41 @@ public class CafeManagerBlockEntity extends BlockEntity implements MenuProvider 
         if (nbt.contains("LinkedSign")) {
             this.linkedSign = NbtUtils.readBlockPos(nbt.getCompound("LinkedSign"));
         }
+        if (nbt.contains("currentSession", Tag.TAG_COMPOUND)) {
+            this.currentSession = CafeSessionStats.fromNbt(nbt.getCompound("currentSession"));
+        } else {
+            this.currentSession = new CafeSessionStats();
+        }
+        if (nbt.contains("lastSession", Tag.TAG_COMPOUND)) {
+            this.lastSession = CafeSessionStats.fromNbt(nbt.getCompound("lastSession"));
+        } else {
+            this.lastSession = new CafeSessionStats();
+        }
+        this.sessionHistory.clear();
+        if (nbt.contains("sessionHistory", Tag.TAG_LIST)) {
+            ListTag historyList = nbt.getList("sessionHistory", Tag.TAG_COMPOUND);
+            for (Tag element : historyList) {
+                if (element instanceof CompoundTag sessionTag) {
+                    CafeSessionStats session = CafeSessionStats.fromNbt(sessionTag);
+                    if (!session.isEmpty()) {
+                        this.sessionHistory.add(session);
+                    }
+                }
+            }
+        }
+        this.archivedRevenue = Math.max(0L, nbt.getLong("archivedRevenue"));
+        this.archivedDishesSold = Math.max(0, nbt.getInt("archivedDishesSold"));
+        if (nbt.contains("bestSession", Tag.TAG_COMPOUND)) {
+            this.bestSession = CafeSessionStats.fromNbt(nbt.getCompound("bestSession"));
+        } else {
+            this.bestSession = new CafeSessionStats();
+            for (CafeSessionStats s : this.sessionHistory) {
+                if (s.getTotalRevenue() > this.bestSession.getTotalRevenue()) {
+                    this.bestSession = s.copy();
+                }
+            }
+        }
+        this.currentSessionArchived = !this.open && !this.currentSession.isEmpty() && !this.sessionHistory.isEmpty();
     }
 
     @Nullable

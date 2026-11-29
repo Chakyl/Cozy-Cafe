@@ -110,6 +110,8 @@ public record CafeMenuItem(Item item, MenuItemCategory category, String multAttr
             String multAttribute = "";
             if (obj.has("mult_attribute")) {
                 multAttribute = GsonHelper.getAsString(obj, "mult_attribute");
+            } else if (obj.has("product_type")) {
+                multAttribute = GsonHelper.getAsString(obj, "product_type");
             }
             int price = 1;
             if (obj.has("price")) {

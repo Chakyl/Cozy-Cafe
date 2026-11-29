@@ -78,7 +78,7 @@ public class CozyConfig {
                 .comment("Requires KubeJs and Quality Food. The stage name with the following impact: Quality impacts of non-fish prices are doubled. Can be added to the player using the command e.g, /kubejs stages add playerName the_quality_of_the_earth")
                 .define("quality_bonus_stage", "the_quality_of_the_earth");
         pickle_bonus_stage = builder
-                .comment("Requires KubeJs. The stage name with the following impact: Items with the tag cozy_cafe:pickles are worth 100% more. Can be added to the player using the command e.g, /kubejs stages add playerName brine_and_punishment")
+                .comment("Requires KubeJs. The stage name with the following impact: Items with the tag cozycafe:pickle are worth 100% more. Can be added to the player using the command e.g, /kubejs stages add playerName brine_and_punishment")
                 .define("pickle_bonus_stage", "brine_and_punishment");
     }
 }

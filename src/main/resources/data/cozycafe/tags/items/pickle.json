@@ -1,0 +1,14 @@
+{
+  "values": [
+    { "id": "#society:brine_and_punishment", "required": false },
+    { "id": "#cozy_cafe:pickles", "required": false },
+    { "id": "vintagedelight:pickle", "required": false },
+    { "id": "vintagedelight:pickled_beetroot", "required": false },
+    { "id": "vintagedelight:pickled_egg", "required": false },
+    { "id": "vintagedelight:pickled_onion", "required": false },
+    { "id": "vintagedelight:pickled_pepper", "required": false },
+    { "id": "vintagedelight:pickled_pitcher_pod", "required": false },
+    { "id": "vintagedelight:kimchi", "required": false },
+    { "id": "vintagedelight:century_egg", "required": false }
+  ]
+}

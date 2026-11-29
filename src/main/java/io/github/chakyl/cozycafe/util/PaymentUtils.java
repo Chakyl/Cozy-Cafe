@@ -79,8 +79,10 @@ public class PaymentUtils {
 
     // SSV specific code
     public static double getMultAttributeMultiplier(Player player, CafeMenuItem menuItem) {
-        if (player == null) return 1.0;
-        Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(new ResourceLocation(menuItem.multAttribute()));
+        if (player == null || menuItem.multAttribute().isEmpty()) return 1.0;
+        ResourceLocation attrId = ResourceLocation.tryParse(menuItem.multAttribute());
+        if (attrId == null) return 1.0;
+        Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(attrId);
         if (attribute != null) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) return instance.getValue();

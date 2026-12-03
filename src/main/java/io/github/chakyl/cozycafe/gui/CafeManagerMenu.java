@@ -52,6 +52,8 @@ public class CafeManagerMenu extends AbstractContainerMenu {
         return this.blockEntity.getStarsFromReputation();
     }
 
+    public int getReputation() { return this.blockEntity.getReputation(); }
+
     public String getCafeName() {
         return this.blockEntity.getCafeName();
     }
@@ -74,6 +76,7 @@ public class CafeManagerMenu extends AbstractContainerMenu {
     public ItemStack quickMoveStack(Player pPlayer, int pIndex) {
         return null;
     }
+
 
 
 }

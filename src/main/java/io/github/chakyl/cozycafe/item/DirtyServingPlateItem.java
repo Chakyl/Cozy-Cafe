@@ -1,6 +1,7 @@
 package io.github.chakyl.cozycafe.item;
 
 import io.github.chakyl.cozycafe.CozyRegistry;
+import io.github.chakyl.cozycafe.modevents.DishCleanedEvent;
 import io.github.chakyl.cozycafe.tags.CozyTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -15,10 +16,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.CauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.common.NeoForge;
 
 public class DirtyServingPlateItem extends Item {
     private static final int CLEAN_DURATION = 30;
@@ -89,6 +90,7 @@ public class DirtyServingPlateItem extends Item {
                 if (!player.getInventory().add(cleanPlate)) player.drop(cleanPlate, false);
                 player.stopUsingItem();
                 player.awardStat(Stats.CUSTOM.get(CozyRegistry.CustomStatsRegistry.DISHES_CLEANED.get()));
+                NeoForge.EVENT_BUS.post(new DishCleanedEvent(player));
             }
         }
     }

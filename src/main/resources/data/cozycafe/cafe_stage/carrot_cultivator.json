@@ -1,0 +1,10 @@
+{
+  "stage": "carrot_cultivator",
+  "price_actions": {
+    "price": {
+      "value": 16,
+      "action": "add"
+    }
+  },
+  "items_impacted": "c:crops/carrot"
+}

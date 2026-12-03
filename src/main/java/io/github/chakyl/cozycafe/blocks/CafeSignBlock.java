@@ -31,10 +31,10 @@ import static io.github.chakyl.cozycafe.CozyRegistry.DataComponentsRegistry.LINK
 public class CafeSignBlock extends Block implements EntityBlock {
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE_WEST = Block.box(0.0D, 2.0D, 0.0D, 1.0D, 8.0D, 16.0D);
-    private static final VoxelShape SHAPE_EAST = Block.box(15.0D, 2.0D, 0.0D, 16.0D, 8.0D, 16.0D);
-    private static final VoxelShape SHAPE_NORTH = Block.box(0.0D, 2.0D, 0.0D, 16.0D, 8.0D, 1.0D);
-    private static final VoxelShape SHAPE_SOUTH = Block.box(0.0D, 2.0D, 15.0D, 16.0D, 8.0D, 16.0D);
+    private static final VoxelShape SHAPE_WEST = Block.box(0.0D, 2.0D, 2.0D, 1.0D, 8.0D, 14.0D);
+    private static final VoxelShape SHAPE_EAST = Block.box(15.0D, 2.0D, 2.0D, 16.0D, 8.0D, 14.0D);
+    private static final VoxelShape SHAPE_NORTH = Block.box(2.0D, 2.0D, 0.0D, 14.0D, 8.0D, 1.0D);
+    private static final VoxelShape SHAPE_SOUTH = Block.box(2.0D, 2.0D, 15.0D, 14.0D, 8.0D, 16.0D);
 
     public CafeSignBlock(Properties props) {
         super(props);

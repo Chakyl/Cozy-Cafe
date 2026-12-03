@@ -27,6 +27,7 @@ public class CozyConfig {
     public final ModConfigSpec.ConfigValue<String> currency_4096;
 
     public final ModConfigSpec.BooleanValue numismaticsUtilsPayment;
+    public final ModConfigSpec.BooleanValue showMoneyGained;
     public final ModConfigSpec.BooleanValue dailyLimit;
     public final ModConfigSpec.BooleanValue platingRequired;
     public final ModConfigSpec.BooleanValue dynamicMenuItems;
@@ -34,7 +35,6 @@ public class CozyConfig {
     public final ModConfigSpec.DoubleValue valuePerSaturation;
     public final ModConfigSpec.ConfigValue<List<? extends String>> notServed;
     public final ModConfigSpec.ConfigValue<String> quality_bonus_stage;
-    public final ModConfigSpec.ConfigValue<String> pickle_bonus_stage;
 
     public CozyConfig(final ModConfigSpec.Builder builder) {
         menuSizePerStar = builder
@@ -88,6 +88,7 @@ public class CozyConfig {
         currency_4096 = builder.comment("The item to use as a 4096 denomination of currency (e.g.: minecraft:emerald)").define("currency_4096", "");
 
         numismaticsUtilsPayment = builder.comment("Allows customers to pay to player's bank account directly if Create Numismatics Utils is installed. Set to false if you don't want that to happen.").define("numismatics_utils_payment", true);
+        showMoneyGained = builder.comment("Sends an action bar player telling players how much they've gained from serving a dish.").define("show_money_gained", true);
         dailyLimit = builder.comment("When enabled, limits cafe opening to once per Minecraft day.").define("daily_limit", true);
         platingRequired = builder.comment("When enabled, main dishes that aren't in bowls will need to be plated using a Plating Station before serving.").define("plating_required", true);
 
@@ -104,8 +105,5 @@ public class CozyConfig {
         quality_bonus_stage = builder
                 .comment("Requires KubeJs and Quality Food. The stage name with the following impact: Quality impacts of non-fish prices are doubled. Can be added to the player using the command e.g, /kubejs stages add playerName the_quality_of_the_earth")
                 .define("quality_bonus_stage", "the_quality_of_the_earth");
-        pickle_bonus_stage = builder
-                .comment("Requires KubeJs. The stage name with the following impact: Items with the tag cozy_cafe:pickles are worth 100% more. Can be added to the player using the command e.g, /kubejs stages add playerName brine_and_punishment")
-                .define("pickle_bonus_stage", "brine_and_punishment");
     }
 }

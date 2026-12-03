@@ -3,6 +3,7 @@ package io.github.chakyl.cozycafe;
 import io.github.chakyl.cozycafe.cafemodifiers.CafeModifiers;
 import io.github.chakyl.cozycafe.data.CafeMenuItemRegistry;
 import io.github.chakyl.cozycafe.data.CafeModifierRegistry;
+import io.github.chakyl.cozycafe.data.CafePlayerStageImpactRegistry;
 import io.github.chakyl.cozycafe.data.CafeThemeRegistry;
 import io.github.chakyl.cozycafe.util.PaymentUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +43,7 @@ public class CozyCafe {
         CafeMenuItemRegistry.INSTANCE.registerToBus();
         CafeModifierRegistry.INSTANCE.registerToBus();
         CafeThemeRegistry.INSTANCE.registerToBus();
+        CafePlayerStageImpactRegistry.INSTANCE.registerToBus();
     }
 
     public static ResourceLocation loc(String path) {

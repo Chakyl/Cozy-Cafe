@@ -262,11 +262,18 @@ public class CafeManagerScreen extends AbstractContainerScreen<CafeManagerMenu> 
     @Override
     public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         this.hoveredItemToRender = ItemStack.EMPTY;
-        this.renderBackground(pGuiGraphics, pMouseX, pMouseY,  pPartialTick);
         super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
         this.renderTooltip(pGuiGraphics, pMouseX, pMouseY);
         if (this.errorMessage != null) {
             pGuiGraphics.renderComponentTooltip(this.font, wrapErrorText(this.font, this.errorMessage), this.leftPos + 11, this.topPos + 156);
+        }
+
+        int starsLeft = this.getGuiLeft() + 54;
+        int starsTop = this.getGuiTop() + 34;
+        if (pMouseX >= starsLeft && pMouseX < starsLeft + 64 && pMouseY >= starsTop && pMouseY < starsTop + 15) {
+            final List<Component> tooltipList = new ArrayList<>(List.of());
+            tooltipList.add(Component.translatable("tooltip.cozycafe.cafe_manager.reputation", this.menu.getReputation() + "/5000"));
+            pGuiGraphics.renderTooltip(this.font, tooltipList, this.hoveredItemToRender.getTooltipImage(), pMouseX, pMouseY);
         }
         if (!this.hoveredItemToRender.isEmpty()) {
             CafeMenuItem cafeMenuItem = CafeMenuItemRegistry.INSTANCE.getForItem(this.hoveredItemToRender.getItem());

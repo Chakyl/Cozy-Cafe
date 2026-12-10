@@ -27,13 +27,13 @@
   "tooltip.always.cozycafe.cafe_sign.0": "§7标记顾客在你的咖啡厅中生成的位置。",
   "tooltip.cozycafe.cafe_sign.0": "§6Shift + 右键§7点击咖啡厅管理器",
   "tooltip.cozycafe.cafe_sign.1": "§7在放置招牌前需要先绑定到咖啡厅管理器。",
-  "tooltip.always.cozycafe.plating_station.0": "§7用于将餐点重新摆盘，以便提供给顾客。",
-  "tooltip.cozycafe.plating_station.0": "手持餐盘§6右键§7开始摆盘",
-  "tooltip.cozycafe.plating_station.1": "手持要出餐的物品§6右键§7进行摆盘",
-  "tooltip.cozycafe.plating_station.2": "空手§6右键§7取回餐盘",
+  "tooltip.always.cozycafe.plating_station.0": "§7用于将物品重新摆盘，以便提供给顾客。",
+  "tooltip.cozycafe.plating_station.0": "手持空餐盘§6右键§7配餐台开始摆盘",
+  "tooltip.cozycafe.plating_station.1": "手持可摆盘的物品§6右键§7有空餐盘的配餐台进行摆盘",
+  "tooltip.cozycafe.plating_station.2": "空手§6右键§7配餐台取回餐盘",
   "tooltip.cozycafe.cafe_menu.0": "§7放置在咖啡厅管理器的工作区域内。",
-  "tooltip.always.cozycafe.serving_plate.0": "§7用于在配餐台上摆盘并提供给顾客。",
-  "tooltip.cozycafe.serving_plate.0": "§6Shift + 右键§7移除当前手持的物品",
+  "tooltip.always.cozycafe.serving_plate.0": "§7用于在配餐台上进行摆盘。",
+  "tooltip.cozycafe.serving_plate.0": "§6Shift + 右键§7移除当前餐盘上的物品",
   "tooltip.always.cozycafe.dirty_serving_plate.0": "§7满意的顾客用餐后留下的脏餐盘！",
   "tooltip.cozycafe.dirty_serving_plate.0": "§7在海绵或水槽方块上长按右键进行清洗",
   "tooltip.always.cozycafe.cafe_catalog.0": "§7副手持有时在工具提示中显示菜单与装饰的详细信息",
@@ -45,9 +45,13 @@
   "block.cozycafe.cafe_manager.nearby_manager": "附近已经有一家咖啡厅，距离太近！",
   "block.cozycafe.cafe_menu.payment": "%s 已存入银行账户",
   "block.cozycafe.cafe_menu.not_plated": "这道菜需要在配餐台上进行摆盘！",
+  "block.cozycafe.cafe_menu.customer_wants": "顾客想要：%s",
   "block.cozycafe.plating_station.not_main": "此物品不需要摆盘！",
   "block.cozycafe.plating_station.not_menu_item": "此物品无法提供给顾客！",
-  "block.cozycafe.plating_station.already_plated": "这个餐盘已经装有餐点了！",
+  "block.cozycafe.plating_station.already_plated": "这个餐盘已经装有物品了！",
+
+  "stat.cozycafe.dishes_served": "上菜次数",
+  "stat.cozycafe.dishes_cleaned": "洗碗次数",
 
   "category.cozycafe.main": "正餐",
   "category.cozycafe.dessert": "甜点",
@@ -136,6 +140,13 @@
   "command.cozycafe.add_user.fail": "%s 已在配置文件中！",
   "command.cozycafe.remove_user.success": "已从顾客配置文件中移除 %s...",
   "command.cozycafe.remove_user.fail": "%s 不在配置文件中！",
+
+  "jei.cozycafe.title.menu_item_category": "咖啡厅点菜单",
+  "jei.cozycafe.menu_item_category.price": "  价格：$%s",
+  "jei.cozycafe.title.cafe_decor_category": "咖啡厅装饰",
+  "jei.cozycafe.decor.max": "装饰上限：%s",
+
+  "gui.cozycafe.decor.no_modifiers": "无装饰风格",
 
   "tooltip.cozycafe.cafe_manager.0": "将咖啡厅菜单放置在管理器的工作区域内",
   "tooltip.cozycafe.cafe_manager.1": "咖啡厅营业前，请先连接一个咖啡厅招牌"
